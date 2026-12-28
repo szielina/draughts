@@ -1,4 +1,4 @@
-package sz.warcaby;
+package sz.warcaby.gui;
 
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
@@ -14,6 +14,8 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import sz.warcaby.engine.Kolor;
+import sz.warcaby.engine.Pozycja;
 
 import java.util.ArrayList;
 import java.util.List;

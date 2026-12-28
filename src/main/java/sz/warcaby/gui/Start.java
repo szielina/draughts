@@ -1,4 +1,4 @@
-package sz.warcaby;
+package sz.warcaby.gui;
 
 import javafx.application.Application;
 

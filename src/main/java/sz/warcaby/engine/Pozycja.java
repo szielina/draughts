@@ -1,4 +1,4 @@
-package sz.warcaby;
+package sz.warcaby.engine;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -320,7 +320,7 @@ public class Pozycja {
         return najdluzszeDrogi;
     }
 
-    Pozycja wykonaj(List<Integer> ruchy) {
+    public Pozycja wykonaj(List<Integer> ruchy) {
         Pozycja pozycja = new Pozycja(zajete, pionki, biale, ruch.przeciwny());
         for (int j = 0, ruchySize = ruchy.size(); j < ruchySize - 1; j++) {
             int skad = ruchy.get(j);
@@ -380,7 +380,7 @@ public class Pozycja {
         }
     }
 
-    List<List<Integer>> dozwoloneRuchy() {
+    public List<List<Integer>> dozwoloneRuchy() {
         List<List<Integer>> drogi = drogi(ruch);
         if (!drogi.isEmpty()) {
             return drogi;

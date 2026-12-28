@@ -1,9 +1,11 @@
-package sz.warcaby;
+package sz.warcaby.engine;
 
 import org.junit.jupiter.api.Test;
+import sz.warcaby.engine.Kolor;
+import sz.warcaby.engine.Pozycja;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static sz.warcaby.Util.log;
+import static sz.warcaby.engine.Util.log;
 
 public class BiciaWielokrotnePionkowTest {
 

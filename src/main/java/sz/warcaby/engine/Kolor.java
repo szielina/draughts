@@ -1,4 +1,4 @@
-package sz.warcaby;
+package sz.warcaby.engine;
 
 public enum Kolor {
     BIALE,

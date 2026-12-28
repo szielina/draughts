@@ -1,6 +1,7 @@
-package sz.warcaby;
+package sz.warcaby.engine;
 
 import org.junit.jupiter.api.Test;
+import sz.warcaby.engine.Pozycja;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
