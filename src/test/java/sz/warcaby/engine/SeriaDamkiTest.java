@@ -1,8 +1,6 @@
 package sz.warcaby.engine;
 
 import org.junit.jupiter.api.Test;
-import sz.warcaby.engine.Kolor;
-import sz.warcaby.engine.Pozycja;
 
 import java.util.List;
 
@@ -14,7 +12,7 @@ class SeriaDamkiTest {
 
     private static List<List<Integer>> goraPrawo(int czarnePionki) {
         Pozycja p = new Pozycja(DAMKA | czarnePionki, czarnePionki, DAMKA, Kolor.BIALE);
-        return p.seriaDamkiWKierunku(Kolor.BIALE, DAMKA, 0, p.zajete() & ~DAMKA, p::krokGoraPrawo);
+        return p.serieDamkiWKierunku(Kolor.BIALE, DAMKA, 0, p.zajete() & ~DAMKA, p::krokGoraPrawo);
     }
 
     @Test

@@ -9,11 +9,11 @@ public class Pozycja {
     private static final int BIALE_START = (1 << 12) - 1;          // pola 0-11
     private static final int CZARNE_START = ((1 << 12) - 1) << 20; // pola 20-31
 
-    int zajete;
-    int pionki;
-    int biale;
+    private int zajete;
+    private int pionki;
+    private int biale;
 
-    Kolor ruch;
+    private Kolor ruch;
     private static final int dozwoloneNieparzyste = oblicz(0b1110);
     private static final int dozwoloneParzyste = oblicz(0b1110000);
     private static final int dozwoloneBiciaNieparzysteWPrawo = oblicz(0b00000111);
@@ -50,27 +50,27 @@ public class Pozycja {
         this.ruch = ruch;
     }
 
-    public static Pozycja poczatkowa() {
+    static Pozycja poczatkowa() {
         return new Pozycja(BIALE_START, CZARNE_START);
     }
 
-    public int zajete() {
+    int zajete() {
         return zajete;
     }
 
-    public int pionki() {
+    int pionki() {
         return pionki;
     }
 
-    public int biale() {
+    int biale() {
         return biale;
     }
 
-    public Kolor ruch() {
+    Kolor ruch() {
         return ruch;
     }
 
-    public int ruchy(Kolor kolor) {
+    int ruchy(Kolor kolor) {
         if (kolor == Kolor.BIALE) {
             return ~zajete & (
                     ((biale & pionki & dozwoloneNieparzyste) << 3) |
@@ -128,7 +128,7 @@ public class Pozycja {
         return listaPol;
     }
 
-    public int ruchy(int pole, Kolor kolor) {
+    int ruchy(int pole, Kolor kolor) {
         if (kolor == Kolor.BIALE) {
             return ~zajete & (
                     ((biale & pionki & dozwoloneNieparzyste & pole) << 3) |
@@ -146,7 +146,7 @@ public class Pozycja {
     }
 
 
-    public int bicia(Kolor kolor) {
+    int bicia(Kolor kolor) {
         return ~zajete & (
                 biciaWGore(dozwoloneBiciaNieparzysteWPrawo, 4, 5, kolor) |
                         biciaWGore(dozwoloneBiciaParzysteWPrawo, 5, 4, kolor) |
@@ -177,54 +177,53 @@ public class Pozycja {
                 & przeciwnik) >>> prz2) & ~zajete;
     }
 
-    private List<List<Integer>> xbicia(Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
+    private List<List<Integer>> seriePionka(Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
         int max = 0;
-        List<List<Integer>> lists = new ArrayList<>();
-        List<List<Integer>> l = xbiciaWGore(dozwoloneBiciaNieparzysteWPrawo, 4, 5, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWGore(dozwoloneBiciaParzysteWPrawo, 5, 4, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWGore(dozwoloneBiciaNieparzysteWLewo, 3, 4, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWGore(dozwoloneBiciaParzysteWLewo, 4, 3, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWDol(dozwoloneBiciaNieparzysteWLewo, 5, 4, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWDol(dozwoloneBiciaParzysteWLewo, 4, 5, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWDol(dozwoloneBiciaNieparzysteWPrawo, 4, 3, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        l = xbiciaWDol(dozwoloneBiciaParzysteWPrawo, 3, 4, kolor, pole, zbite, zajeteBezStartu);
-        max = b(l, max, lists);
-        if (lists.isEmpty()) {
-            lists.add(new ArrayList<>());
-            lists.get(0).add(Integer.numberOfTrailingZeros(pole));
+        List<List<Integer>> najdluzsze = new ArrayList<>();
+        List<List<Integer>> kandydaci = seriePionkaWGore(dozwoloneBiciaNieparzysteWPrawo, 4, 5, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWGore(dozwoloneBiciaParzysteWPrawo, 5, 4, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWGore(dozwoloneBiciaNieparzysteWLewo, 3, 4, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWGore(dozwoloneBiciaParzysteWLewo, 4, 3, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWDol(dozwoloneBiciaNieparzysteWLewo, 5, 4, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWDol(dozwoloneBiciaParzysteWLewo, 4, 5, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWDol(dozwoloneBiciaNieparzysteWPrawo, 4, 3, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = seriePionkaWDol(dozwoloneBiciaParzysteWPrawo, 3, 4, kolor, pole, zbite, zajeteBezStartu);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        if (najdluzsze.isEmpty()) {
+            najdluzsze.add(new ArrayList<>());
+            najdluzsze.get(0).add(Integer.numberOfTrailingZeros(pole));
         }
-        return lists;
+        return najdluzsze;
     }
 
-    private int b(List<List<Integer>> l, int max, List<List<Integer>> lists) {
-        List<Integer> integers1 = l.isEmpty() ? new ArrayList<>() : l.get(0);
-
-        if (integers1.size() > max) {
-            max = integers1.size();
-            lists.clear();
+    private int dodajJesliNajdluzsze(List<List<Integer>> kandydaci, int max, List<List<Integer>> najdluzsze) {
+		int size = kandydaci.isEmpty() ? 0 : kandydaci.get(0).size();
+        if (size > max) {
+            max = size;
+            najdluzsze.clear();
         }
-        if (integers1.size() == max) {
-            for (List<Integer> integers : l) {
-                lists.add(integers);
+        if (size == max) {
+            for (List<Integer> integers : kandydaci) {
+                najdluzsze.add(integers);
             }
         }
         return max;
     }
 
-    private List<List<Integer>> xbiciaWGore(int dozwoloneBicia, int prz1, int prz2, Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
+    private List<List<Integer>> seriePionkaWGore(int dozwoloneBicia, int prz1, int prz2, Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
         boolean x = kolor == Kolor.BIALE;
         int przeciwnik = x ? zajeteBezStartu & ~biale : biale;
         int poleZbijane = (pole & dozwoloneBicia) << prz1;
         int i = ((poleZbijane & (przeciwnik & ~zbite)) << prz2) & ~zajeteBezStartu;
         if (i != 0) {
-            List<List<Integer>> xbicia = xbicia(kolor, i, zbite | poleZbijane, zajeteBezStartu);
+            List<List<Integer>> xbicia = seriePionka(kolor, i, zbite | poleZbijane, zajeteBezStartu);
             for (List<Integer> integers : xbicia) {
                 integers.add(0, Integer.numberOfTrailingZeros(pole));
             }
@@ -234,25 +233,25 @@ public class Pozycja {
         return new ArrayList<>();
     }
 
-    private List<List<Integer>> xbiciaWDol(int dozwoloneBicia, int prz1, int prz2, Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
+    private List<List<Integer>> seriePionkaWDol(int dozwoloneBicia, int prz1, int prz2, Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
         boolean x = kolor == Kolor.BIALE;
         int przeciwnik = x ? zajeteBezStartu & ~biale : biale;
         int poleZbijane = (pole & dozwoloneBicia) >>> prz1;
         int i = ((poleZbijane & (przeciwnik & ~zbite)) >>> prz2) & ~zajeteBezStartu;
         if (i != 0) {
-            List<List<Integer>> xbicia = xbicia(kolor, i, zbite | poleZbijane, zajeteBezStartu);
-            for (List<Integer> integers : xbicia) {
+            List<List<Integer>> seriePionka = seriePionka(kolor, i, zbite | poleZbijane, zajeteBezStartu);
+            for (List<Integer> integers : seriePionka) {
                 integers.add(0, Integer.numberOfTrailingZeros(pole));
             }
-            return xbicia;
+            return seriePionka;
         }
         return new ArrayList<>();
     }
 
     int ile(int pole, Kolor kolor) {
-        List<List<Integer>> xbicia = xbicia(kolor, pole, 0, zajete & ~pole);
+        List<List<Integer>> seriePionka = seriePionka(kolor, pole, 0, zajete & ~pole);
 
-        return xbicia.get(0).size() - 1;
+        return seriePionka.get(0).size() - 1;
     }
 
     int najwiecejBic(Kolor kolor) {
@@ -273,11 +272,11 @@ public class Pozycja {
     }
 
     public List<List<Integer>> drogi(int pole, Kolor kolor) {
-        List<List<Integer>> xbicia = xbicia(kolor, pole, 0, zajete & ~pole);
-        if (xbicia.get(0).size() == 1) {
+        List<List<Integer>> serie = seriePionka(kolor, pole, 0, zajete & ~pole);
+        if (serie.get(0).size() == 1) {
             return new ArrayList<>();
         }
-        return xbicia;
+        return serie;
     }
 
     public List<List<Integer>> drogi(Kolor kolor) {
@@ -303,7 +302,7 @@ public class Pozycja {
             }
             int d = zajete & ~pionki & (k ? biale : ~biale) & pole;
             if (d != 0) {
-                List<List<Integer>> x = seriaDamki(kolor, pole, 0, zajete & ~pole);
+                List<List<Integer>> x = serieDamki(kolor, pole, 0, zajete & ~pole);
                 if (x.get(0).size() - 1 > 0) {
                     int size = x.get(0).size();
                     if (size > max) {
@@ -496,27 +495,27 @@ public class Pozycja {
         return pola;
     }
 
-    List<List<Integer>> seriaDamki(Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
+    List<List<Integer>> serieDamki(Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
         int max = 0;
-        List<List<Integer>> lists = new ArrayList<>();
+        List<List<Integer>> najdluzsze = new ArrayList<>();
 
-        List<List<Integer>> l = seriaDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokGoraLewo);
-        max = b(l, max, lists);
-        l = seriaDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokGoraPrawo);
-        max = b(l, max, lists);
-        l = seriaDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokDolLewo);
-        max = b(l, max, lists);
-        l = seriaDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokDolPrawo);
-        max = b(l, max, lists);
+        List<List<Integer>> kandydaci = serieDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokGoraLewo);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = serieDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokGoraPrawo);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = serieDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokDolLewo);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
+        kandydaci = serieDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, this::krokDolPrawo);
+        max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
 
-        if (lists.isEmpty()) {
-            lists.add(new ArrayList<>());
-            lists.get(0).add(Integer.numberOfTrailingZeros(pole));
+        if (najdluzsze.isEmpty()) {
+            najdluzsze.add(new ArrayList<>());
+            najdluzsze.get(0).add(Integer.numberOfTrailingZeros(pole));
         }
-        return lists;
+        return najdluzsze;
     }
 
-    List<List<Integer>> seriaDamkiWKierunku(Kolor kolor,
+    List<List<Integer>> serieDamkiWKierunku(Kolor kolor,
                                             int pole, int zbite, int zajeteBezStartu, IntUnaryOperator krok) {
         List<Integer> droga = droga(pole, krok, zajeteBezStartu);
         int pole1 = Integer.numberOfTrailingZeros(pole);
@@ -532,7 +531,7 @@ public class Pozycja {
             ArrayList<List<Integer>> lista = new ArrayList<>();
             List<Integer> droga2 = droga(x, krok, zajeteBezStartu);
             for (Integer i : droga2) {
-                List<List<Integer>> lists = seriaDamki(kolor, 1 << i, zbite | x, zajeteBezStartu);
+                List<List<Integer>> lists = serieDamki(kolor, 1 << i, zbite | x, zajeteBezStartu);
 
                 int size = lists.get(lists.size() - 1).size();
                 if (size > max) {

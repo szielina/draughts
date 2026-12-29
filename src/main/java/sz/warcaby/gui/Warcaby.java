@@ -14,8 +14,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import sz.warcaby.engine.Kolor;
-import sz.warcaby.engine.Pozycja;
+import sz.warcaby.engine.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +35,7 @@ public class Warcaby extends Application {
     private final PauseTransition zegar = new PauseTransition(Duration.millis(600));
     private final Random losowe = new Random();
 
-    private Pozycja pozycja = Pozycja.poczatkowa();
-    private List<List<Integer>> ruchy = pozycja.dozwoloneRuchy();
+    private Gra gra = new Gra();
 
     @Override
     public void start(Stage stage) {
@@ -60,21 +58,21 @@ public class Warcaby extends Application {
     }
 
     private boolean kolejAutomatu() {
-        CheckBox przelacznik = pozycja.ruch() == Kolor.BIALE ? bialeAutomat : czarneAutomat;
+        CheckBox przelacznik = gra.kolorAktualnegoRuchu() == Kolor.BIALE ? bialeAutomat : czarneAutomat;
         return przelacznik.isSelected();
     }
 
     /** Uruchamia odliczanie do ruchu automatu albo je zatrzymuje. */
     private void zaplanuj() {
         zegar.stop();
-        if (kolejAutomatu() && !pauza.isSelected() && !ruchy.isEmpty()) {
+        if (kolejAutomatu() && !pauza.isSelected() && gra.getStatusGry() == StatusGry.TRWA) {
             zegar.playFromStart();
         }
     }
 
     private void ruchAutomatu() {
         wybrane.clear();
-        wybrane.addAll(ruchy.get(losowe.nextInt(ruchy.size())));
+        wybrane.addAll(gra.getRuchy().get(losowe.nextInt(gra.getRuchy().size())));
         wykonajWybrany();
         rysuj();
         zaplanuj();
@@ -87,8 +85,7 @@ public class Warcaby extends Application {
     }
 
     private void nowaGra() {
-        pozycja = Pozycja.poczatkowa();
-        ruchy = pozycja.dozwoloneRuchy();
+        gra = new Gra();
         zmianaUstawien();
     }
 
@@ -105,7 +102,7 @@ public class Warcaby extends Application {
 
         if (nastepnePola().contains(pole)) {
             wybrane.add(pole);
-            if (ruchy.contains(wybrane)) {
+            if (gra.getRuchy().contains(wybrane)) {
                 wykonajWybrany();
             }
         } else {
@@ -119,15 +116,13 @@ public class Warcaby extends Application {
     }
 
     private void wykonajWybrany() {
-        pozycja = pozycja.wykonaj(wybrane);
-        ruchy = pozycja.dozwoloneRuchy();
-        wybrane.clear();
+        gra.wykonajWybrany(wybrane);
     }
 
     /** Pola, które można teraz kliknąć: pionki do wyboru albo kolejny krok drogi. */
     private List<Integer> nastepnePola() {
         int krok = wybrane.size();
-        return ruchy.stream()
+        return gra.getRuchy().stream()
                 .filter(ruch -> ruch.size() > krok && ruch.subList(0, krok).equals(wybrane))
                 .map(ruch -> ruch.get(krok))
                 .distinct()
@@ -161,12 +156,14 @@ public class Warcaby extends Application {
     }
 
     private void rysujBierke(GraphicsContext g, int pole) {
-        int bit = 1 << pole;
-        if ((pozycja.zajete() & bit) == 0) {
+        StanPlanszy stanPlanszy = gra.getStanPlanszy();
+        Bierka bierka = stanPlanszy.bierkaNa(pole);
+
+        if (bierka == Bierka.PUSTE) {
             return;
         }
-        boolean biala = (pozycja.biale() & bit) != 0;
-        boolean damka = (pozycja.pionki() & bit) == 0;
+        boolean biala = bierka == Bierka.BIALA_DAMKA || bierka == Bierka.BIALY_PIONEK;
+        boolean damka = bierka == Bierka.BIALA_DAMKA || bierka == Bierka.CZARNA_DAMKA;
 
         g.setFill(biala ? Color.WHITE : Color.BLACK);
         g.fillOval(x(pole) + 10, y(pole) + 10, POLE - 20, POLE - 20);
@@ -194,11 +191,16 @@ public class Warcaby extends Application {
     }
 
     private String opisStanu() {
-        boolean biale = pozycja.ruch() == Kolor.BIALE;
-        if (ruchy.isEmpty()) {
-            return "Koniec gry. Wygrywają " + (biale ? "czarne." : "białe.");
-        }
-        String opis = "Ruch: " + (biale ? "białe" : "czarne");
-        return kolejAutomatu() && pauza.isSelected() ? opis + " (pauza)" : opis;
+        StatusGry statusGry = gra.getStatusGry();
+
+        return switch (statusGry) {
+            case TRWA -> {
+                boolean biale = gra.kolorAktualnegoRuchu() == Kolor.BIALE;
+                String opis = "Ruch: " + (biale ? "białe" : "czarne");
+                yield kolejAutomatu() && pauza.isSelected() ? opis + " (pauza)" : opis;
+            }
+            case BIALE_WYGRALY -> "Koniec gry. Wygrywają białe.";
+            case CZARNE_WYGRALY -> "Koniec gry. Wygrywają czarne.";
+        };
     }
 }
