@@ -1,10 +1,10 @@
 package sz.warcaby.engine;
 
 public enum Kolor {
-    BIALE,
-    CZARNE;
+	BIALE,
+	CZARNE;
 
-    Kolor przeciwny() {
-        return this == BIALE ? CZARNE : BIALE;
-    }
+	Kolor przeciwny() {
+		return this == BIALE ? CZARNE : BIALE;
+	}
 }
