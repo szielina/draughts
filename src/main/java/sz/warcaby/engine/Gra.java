@@ -25,8 +25,8 @@ public class Gra {
 		wybrane.clear();
 	}
 
-	public StanPlanszy getStanPlanszy() {
-		return new StanPlanszy(pozycja.zajete(), pozycja.pionki(), pozycja.biale(), pozycja.ruch());
+	public Bierka bierkaNa(int pole) {
+		return pozycja.bierkaNa(pole);
 	}
 
 	public StatusGry getStatusGry() {
@@ -34,5 +34,10 @@ public class Gra {
 			return kolorAktualnegoRuchu() == Kolor.BIALE ? StatusGry.CZARNE_WYGRALY : StatusGry.BIALE_WYGRALY;
 		}
 		return StatusGry.TRWA;
+	}
+
+	public List<Integer> najlepszyRuch() {
+		Minimax minimax = new Minimax();
+		return minimax.najlepszyRuch(pozycja, 6);
 	}
 }

@@ -568,4 +568,16 @@ public class Pozycja {
 		int i = nrPola;
 		return 2 * (i % 4) + (i / 4) % 2;
 	}
+
+	Bierka bierkaNa(int pole) {
+		int maska = 1 << pole;
+		if ((zajete() & maska) == 0) {
+			return Bierka.PUSTE;
+		}
+		boolean damka = (pionki() & maska) == 0;
+		if ((biale() & maska) != 0) {
+			return damka ? Bierka.BIALA_DAMKA : Bierka.BIALY_PIONEK;
+		}
+		return damka ? Bierka.CZARNA_DAMKA : Bierka.CZARNY_PIONEK;
+	}
 }

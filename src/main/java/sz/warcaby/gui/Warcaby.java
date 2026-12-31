@@ -14,11 +14,13 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import sz.warcaby.engine.*;
+import sz.warcaby.engine.Bierka;
+import sz.warcaby.engine.Gra;
+import sz.warcaby.engine.Kolor;
+import sz.warcaby.engine.StatusGry;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class Warcaby extends Application {
 
@@ -33,7 +35,6 @@ public class Warcaby extends Application {
 	private final ToggleButton pauza = new ToggleButton("Pauza");
 	private final Button reset = new Button("Reset");
 	private final PauseTransition zegar = new PauseTransition(Duration.millis(600));
-	private final Random losowe = new Random();
 
 	private Gra gra = new Gra();
 
@@ -72,7 +73,7 @@ public class Warcaby extends Application {
 
 	private void ruchAutomatu() {
 		wybrane.clear();
-		wybrane.addAll(gra.getRuchy().get(losowe.nextInt(gra.getRuchy().size())));
+		wybrane.addAll(gra.najlepszyRuch());
 		wykonajWybrany();
 		rysuj();
 		zaplanuj();
@@ -156,8 +157,7 @@ public class Warcaby extends Application {
 	}
 
 	private void rysujBierke(GraphicsContext g, int pole) {
-		StanPlanszy stanPlanszy = gra.getStanPlanszy();
-		Bierka bierka = stanPlanszy.bierkaNa(pole);
+		Bierka bierka = gra.bierkaNa(pole);
 
 		if (bierka == Bierka.PUSTE) {
 			return;
