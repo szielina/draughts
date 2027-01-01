@@ -2,6 +2,8 @@ package sz.warcaby.engine;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static sz.warcaby.engine.Util.log;
 
@@ -41,7 +43,11 @@ public class BiciaWielokrotnePionkowTest {
 		log(p1);
 		log(p2);
 		Pozycja pozycja = new Pozycja(p1, p2);
-		int bicia = pozycja.ile(p1, Kolor.BIALE);
+		List<List<Integer>> drogi = pozycja.drogi(p1, Kolor.BIALE);
+		int bicia = 0;
+		if (!drogi.isEmpty()) {
+			bicia = drogi.get(0).size() - 1;
+		}
 		log(bicia);
 		assertEquals(expected, bicia);
 	}
@@ -65,7 +71,12 @@ public class BiciaWielokrotnePionkowTest {
 		log(p1);
 		log(p2);
 		Pozycja pozycja = new Pozycja(p1, p2);
-		int bicia = pozycja.ile(p2, Kolor.CZARNE);
+		List<List<Integer>> drogi = pozycja.drogi(p2, Kolor.CZARNE);
+
+		int bicia = 0;
+		if (!drogi.isEmpty()) {
+			bicia = drogi.get(0).size() - 1;
+		}
 		log(bicia);
 		assertEquals(expected, bicia);
 	}

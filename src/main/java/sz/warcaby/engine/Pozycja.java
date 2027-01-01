@@ -70,23 +70,6 @@ public class Pozycja {
 		return ruch;
 	}
 
-	int ruchy(Kolor kolor) {
-		if (kolor == Kolor.BIALE) {
-			return ~zajete & (
-					((biale & pionki & dozwoloneNieparzyste) << 3) |
-							(biale & pionki) << 4 |
-							((biale & pionki & dozwoloneParzyste) << 5)
-			);
-		} else {
-			return ~zajete & (
-					((zajete & ~biale & pionki & dozwoloneNieparzyste) >>> 5) |
-							(zajete & ~biale & pionki) >>> 4 |
-							((zajete & ~biale & pionki & dozwoloneParzyste) >>> 3)
-			);
-		}
-	}
-
-
 	List<List<Integer>> listaRuchow(Kolor kolor) {
 		List<List<Integer>> listaPol = new ArrayList<>();
 		boolean k = kolor == Kolor.BIALE;
@@ -143,38 +126,6 @@ public class Pozycja {
 							((zajete & ~biale & pionki & dozwoloneParzyste & pole) >>> 3)
 			);
 		}
-	}
-
-
-	int bicia(Kolor kolor) {
-		return ~zajete & (
-				biciaWGore(dozwoloneBiciaNieparzysteWPrawo, 4, 5, kolor) |
-						biciaWGore(dozwoloneBiciaParzysteWPrawo, 5, 4, kolor) |
-						biciaWGore(dozwoloneBiciaNieparzysteWLewo, 3, 4, kolor) |
-						biciaWGore(dozwoloneBiciaParzysteWLewo, 4, 3, kolor) |
-						biciaWDol(dozwoloneBiciaNieparzysteWLewo, 5, 4, kolor) |
-						biciaWDol(dozwoloneBiciaParzysteWLewo, 4, 5, kolor) |
-						biciaWDol(dozwoloneBiciaNieparzysteWPrawo, 4, 3, kolor) |
-						biciaWDol(dozwoloneBiciaParzysteWPrawo, 3, 4, kolor)
-		);
-	}
-
-	private int biciaWGore(int dozwoloneBicia, int prz1, int prz2, Kolor kolor) {
-		boolean x = kolor == Kolor.BIALE;
-		int nasze = x ? biale & pionki : ~biale & pionki;
-		int przeciwnik = x ? zajete & ~biale : biale;
-		return ((((
-				nasze & dozwoloneBicia) << prz1)
-				& przeciwnik) << prz2) & ~zajete;
-	}
-
-	private int biciaWDol(int dozwoloneBicia, int prz1, int prz2, Kolor kolor) {
-		boolean x = kolor == Kolor.BIALE;
-		int nasze = x ? biale & pionki : ~biale & pionki;
-		int przeciwnik = x ? zajete & ~biale : biale;
-		return ((((
-				nasze & dozwoloneBicia) >>> prz1)
-				& przeciwnik) >>> prz2) & ~zajete;
 	}
 
 	private List<List<Integer>> seriePionka(Kolor kolor, int pole, int zbite, int zajeteBezStartu) {
@@ -246,29 +197,6 @@ public class Pozycja {
 			return seriePionka;
 		}
 		return new ArrayList<>();
-	}
-
-	int ile(int pole, Kolor kolor) {
-		List<List<Integer>> seriePionka = seriePionka(kolor, pole, 0, zajete & ~pole);
-
-		return seriePionka.get(0).size() - 1;
-	}
-
-	int najwiecejBic(Kolor kolor) {
-		int max = 0;
-
-		for (int n = 0; n < 32; n++) {
-			int pole = 1 << n;
-			boolean k = kolor == Kolor.BIALE;
-			int b = zajete & pionki & (k ? biale : ~biale) & pole;
-			if (b != 0) {
-				int x = ile(pole, kolor);
-				if (x > max) {
-					max = x;
-				}
-			}
-		}
-		return max;
 	}
 
 	public List<List<Integer>> drogi(int pole, Kolor kolor) {
@@ -400,34 +328,6 @@ public class Pozycja {
 
 	List<Integer> drogaGoraPrawo(int pole) {
 		return droga(pole, this::krokGoraPrawo);
-	}
-
-	List<Integer> biciaDamki(int pole, Kolor kolor) {
-		List<Integer> ladowania = new ArrayList<>();
-		ladowania.addAll(ladowaniaDamki(pole, kolor, this::krokGoraLewo));
-		ladowania.addAll(ladowaniaDamki(pole, kolor, this::krokGoraPrawo));
-		ladowania.addAll(ladowaniaDamki(pole, kolor, this::krokDolLewo));
-		ladowania.addAll(ladowaniaDamki(pole, kolor, this::krokDolPrawo));
-
-		return ladowania;
-	}
-
-	List<Integer> ladowaniaDamki(int pole, Kolor kolor, IntUnaryOperator krok) {
-		List<Integer> droga = droga(pole, krok);
-		int pole1 = Integer.numberOfTrailingZeros(pole);
-		if (!droga.isEmpty()) {
-			pole1 = droga.get(droga.size() - 1);
-		}
-
-		int x = krok.applyAsInt(1 << pole1);
-
-		boolean przeciwnik = (zajete & x & (kolor == Kolor.BIALE ? ~biale : biale)) != 0;
-		if (przeciwnik) {
-			List<Integer> droga2 = droga(x, krok);
-			return droga2;
-		}
-
-		return new ArrayList<>();
 	}
 
 	public int krokGoraLewo(int pole) {
