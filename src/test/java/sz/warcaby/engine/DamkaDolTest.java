@@ -41,10 +41,10 @@ class DamkaDolTest {
 
 	@Test
 	void drogaDolPrawo() {
-		assertEquals(List.of(20, 17, 13, 10, 6, 3), pozycja.drogaDolPrawo(1 << 24));
-		assertEquals(List.of(25, 21, 18, 14, 11, 7), pozycja.drogaDolPrawo(1 << 28));
-		assertEquals(List.of(), pozycja.drogaDolPrawo(1 << 7));
-		assertEquals(List.of(), pozycja.drogaDolPrawo(1 << 2));
+		assertEquals(List.of(20, 17, 13, 10, 6, 3), pozycja.droga(1 << 24, Pozycja::krokDolPrawo));
+		assertEquals(List.of(25, 21, 18, 14, 11, 7), pozycja.droga(1 << 28, Pozycja::krokDolPrawo));
+		assertEquals(List.of(), pozycja.droga(1 << 7, Pozycja::krokDolPrawo));
+		assertEquals(List.of(), pozycja.droga(1 << 2, Pozycja::krokDolPrawo));
 	}
 
 	@Test
@@ -70,21 +70,21 @@ class DamkaDolTest {
 
 	@Test
 	void drogaDolLewo() {
-		assertEquals(List.of(27, 22, 18, 13, 9, 4, 0), pozycja.drogaDolLewo(1 << 31));
-		assertEquals(List.of(11, 6, 2), pozycja.drogaDolLewo(1 << 15));
-		assertEquals(List.of(), pozycja.drogaDolLewo(1 << 8));
-		assertEquals(List.of(), pozycja.drogaDolLewo(1 << 3));
+		assertEquals(List.of(27, 22, 18, 13, 9, 4, 0), pozycja.droga(1 << 31, Pozycja::krokDolLewo));
+		assertEquals(List.of(11, 6, 2), pozycja.droga(1 << 15, Pozycja::krokDolLewo));
+		assertEquals(List.of(), pozycja.droga(1 << 8, Pozycja::krokDolLewo));
+		assertEquals(List.of(), pozycja.droga(1 << 3, Pozycja::krokDolLewo));
 	}
 
 	@Test
 	void drogaDolPrawoStajePrzedBierka() {
-		assertEquals(List.of(20, 17), new Pozycja(0, 1 << 13).drogaDolPrawo(1 << 24));
-		assertEquals(List.of(), new Pozycja(1 << 20, 0).drogaDolPrawo(1 << 24));
+		assertEquals(List.of(20, 17), new Pozycja(0, 1 << 13).droga(1 << 24, Pozycja::krokDolPrawo));
+		assertEquals(List.of(), new Pozycja(1 << 20, 0).droga(1 << 24, Pozycja::krokDolPrawo));
 	}
 
 	@Test
 	void drogaDolLewoStajePrzedBierka() {
-		assertEquals(List.of(27, 22), new Pozycja(0, 1 << 18).drogaDolLewo(1 << 31));
-		assertEquals(List.of(), new Pozycja(1 << 27, 0).drogaDolLewo(1 << 31));
+		assertEquals(List.of(27, 22), new Pozycja(0, 1 << 18).droga(1 << 31, Pozycja::krokDolLewo));
+		assertEquals(List.of(), new Pozycja(1 << 27, 0).droga(1 << 31, Pozycja::krokDolLewo));
 	}
 }

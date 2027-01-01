@@ -292,10 +292,6 @@ class Pozycja {
 		}
 	}
 
-	List<Integer> drogaGoraPrawo(int pole) {
-		return droga(pole, Pozycja::krokGoraPrawo);
-	}
-
 	static int krokGoraLewo(int pole) {
 		if ((pole & dozwoloneNieparzyste) != 0) {
 			return pole << 3;
@@ -304,10 +300,6 @@ class Pozycja {
 		} else {
 			return 0;
 		}
-	}
-
-	List<Integer> drogaGoraLewo(int pole) {
-		return droga(pole, Pozycja::krokGoraLewo);
 	}
 
 	static int krokDolPrawo(int pole) {
@@ -320,10 +312,6 @@ class Pozycja {
 		}
 	}
 
-	List<Integer> drogaDolPrawo(int pole) {
-		return droga(pole, Pozycja::krokDolPrawo);
-	}
-
 	static int krokDolLewo(int pole) {
 		if ((pole & dozwoloneNieparzyste) != 0) {
 			return pole >>> 5;
@@ -334,11 +322,7 @@ class Pozycja {
 		}
 	}
 
-	List<Integer> drogaDolLewo(int pole) {
-		return droga(pole, Pozycja::krokDolLewo);
-	}
-
-	private List<Integer> droga(int pole, IntUnaryOperator krok) {
+	List<Integer> droga(int pole, IntUnaryOperator krok) {
 		return droga(pole, krok, zajete);
 	}
 
@@ -352,12 +336,12 @@ class Pozycja {
 		return droga;
 	}
 
-	List<Integer> ruchyDamki(int pole) {
+	private List<Integer> ruchyDamki(int pole) {
 		List<Integer> pola = new ArrayList<>();
-		pola.addAll(drogaGoraPrawo(pole));
-		pola.addAll(drogaGoraLewo(pole));
-		pola.addAll(drogaDolPrawo(pole));
-		pola.addAll(drogaDolLewo(pole));
+		for (IntUnaryOperator krok : KROKI) {
+			pola.addAll(droga(pole, krok));
+
+		}
 		return pola;
 	}
 
