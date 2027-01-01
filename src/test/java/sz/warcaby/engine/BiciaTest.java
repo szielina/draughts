@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static sz.warcaby.engine.Util.log;
 
 class BiciaTest {
 
@@ -237,5 +236,29 @@ class BiciaTest {
 		// rozmiar wyłapuje duplikaty, zbiór pomija kolejność
 		assertEquals(oczekiwane.size(), ruchy.size());
 		assertEquals(oczekiwane, new HashSet<>(ruchy));
+	}
+
+	@Test
+	void bialyBijeWPrawoWGoreParzysty() {
+		Pozycja pozycja = new Pozycja(1 << 4, 1 << 9 | 1 << 18);
+		sprawdz(Set.of(List.of(4, 13, 22)), pozycja.dozwoloneRuchy());
+	}
+
+	@Test
+	void bialyBijeWPrawoWGoreWDolNieparzysty() {
+		Pozycja pozycja = new Pozycja(1, 1 << 4 | 1 << 5);
+		sprawdz(Set.of(List.of(0, 9, 2)), pozycja.dozwoloneRuchy());
+	}
+
+	@Test
+	void czarnySeriaTrzechBic() {
+		Pozycja pozycja = new Pozycja(1 << 27 | 1 << 18 | 1 << 9, 1 << 31, 0, 0, Kolor.CZARNE);
+		sprawdz(Set.of(List.of(31, 22, 13, 4)), pozycja.dozwoloneRuchy());
+	}
+
+	@Test
+	void czarnyPowrotNaPoleStartowe() {
+		Pozycja pozycja = new Pozycja(1 << 27 | 1 << 26 | 1 << 19 | 1 << 18, 1 << 30, 0, 0, Kolor.CZARNE);
+		sprawdz(Set.of(List.of(30, 21, 14, 23, 30), List.of(30, 23, 14, 21, 30)), pozycja.dozwoloneRuchy());
 	}
 }

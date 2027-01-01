@@ -23,19 +23,19 @@ class SeriaDamkiTest {
 	@Test
 	void jednoBicie() {
 		assertEquals(List.of(
-				List.of(0, 13),
-				List.of(0, 18),
-				List.of(0, 22),
-				List.of(0, 27),
-				List.of(0, 31)
+			List.of(0, 13),
+			List.of(0, 18),
+			List.of(0, 22),
+			List.of(0, 27),
+			List.of(0, 31)
 		), goraPrawo(1 << 9));
 	}
 
 	@Test
 	void dwaBiciaWygrywajaZJednym() {
 		assertEquals(List.of(
-				List.of(0, 18, 25),
-				List.of(0, 18, 28)
+			List.of(0, 18, 25),
+			List.of(0, 18, 28)
 		), goraPrawo(1 << 9 | 1 << 21));
 	}
 }

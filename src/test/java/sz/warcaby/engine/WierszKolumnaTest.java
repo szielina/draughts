@@ -8,10 +8,10 @@ public class WierszKolumnaTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"0, 0, 0",
-			"3, 6, 0",
-			"4, 1, 1",
-			"31, 7, 7"
+		"0, 0, 0",
+		"3, 6, 0",
+		"4, 1, 1",
+		"31, 7, 7"
 	})
 	public void wierszTest(int n, int ex, int ey) {
 

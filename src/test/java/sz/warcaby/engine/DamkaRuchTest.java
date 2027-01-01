@@ -19,8 +19,8 @@ class DamkaRuchTest {
 
 		assertEquals(5, ruchy.size());
 		assertEquals(Set.of(
-				List.of(0, 4), List.of(0, 9), List.of(0, 13),
-				List.of(18, 21), List.of(18, 22)
+			List.of(0, 4), List.of(0, 9), List.of(0, 13),
+			List.of(18, 21), List.of(18, 22)
 		), new HashSet<>(ruchy));
 	}
 
@@ -33,7 +33,7 @@ class DamkaRuchTest {
 
 		assertEquals(3, ruchy.size());
 		assertEquals(Set.of(
-				List.of(31, 27), List.of(31, 22), List.of(31, 18)
+			List.of(31, 27), List.of(31, 22), List.of(31, 18)
 		), new HashSet<>(ruchy));
 	}
 

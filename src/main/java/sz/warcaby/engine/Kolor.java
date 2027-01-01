@@ -7,4 +7,8 @@ public enum Kolor {
 	Kolor przeciwny() {
 		return this == BIALE ? CZARNE : BIALE;
 	}
+
+	boolean czyBialy() {
+		return this == BIALE;
+	}
 }
