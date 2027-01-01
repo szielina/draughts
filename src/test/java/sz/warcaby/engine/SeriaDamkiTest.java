@@ -12,7 +12,7 @@ class SeriaDamkiTest {
 
 	private static List<List<Integer>> goraPrawo(int czarnePionki) {
 		Pozycja p = new Pozycja(DAMKA | czarnePionki, czarnePionki, DAMKA, Kolor.BIALE);
-		return p.serieDamkiWKierunku(Kolor.BIALE, DAMKA, 0, p.zajete() & ~DAMKA, p::krokGoraPrawo);
+		return p.serieDamkiWKierunku(Kolor.BIALE, DAMKA, 0, p.zajete() & ~DAMKA, Pozycja::krokGoraPrawo);
 	}
 
 	@Test

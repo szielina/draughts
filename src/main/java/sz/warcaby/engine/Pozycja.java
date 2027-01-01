@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntUnaryOperator;
 
-public class Pozycja {
+class Pozycja {
 
 	private static final int BIALE_START = (1 << 12) - 1;          // pola 0-11
 	private static final int CZARNE_START = ((1 << 12) - 1) << 20; // pola 20-31
@@ -18,6 +18,8 @@ public class Pozycja {
 	private static final int dozwoloneParzyste = oblicz(0b1110000);
 	private static final int rzedyNieparzyste = oblicz(0b00001111);
 	private static final int rzedyParzyste = oblicz(0b11110000);
+
+	private static final List<IntUnaryOperator> KROKI = List.of(Pozycja::krokGoraPrawo, Pozycja::krokGoraLewo, Pozycja::krokDolPrawo, Pozycja::krokDolLewo);
 
 	private static int oblicz(int wzor) {
 		int i = 0;
@@ -127,8 +129,7 @@ public class Pozycja {
 		int max = 0;
 		List<List<Integer>> najdluzsze = new ArrayList<>();
 
-		List<IntUnaryOperator> kroki = List.of(this::krokGoraPrawo, this::krokGoraLewo, this::krokDolPrawo, this::krokDolLewo);
-		for (IntUnaryOperator krok : kroki) {
+		for (IntUnaryOperator krok : KROKI) {
 			List<List<Integer>> kandydaci = seriePionkaWKierunku(kolor, pole, zbite, zajeteBezStartu, krok);
 			max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
 		}
@@ -173,7 +174,7 @@ public class Pozycja {
 		return new ArrayList<>();
 	}
 
-	public List<List<Integer>> drogiPionka(int pole, Kolor kolor) {
+	List<List<Integer>> drogiPionka(int pole, Kolor kolor) {
 		List<List<Integer>> serie = seriePionka(kolor, pole, 0, zajete & ~pole);
 		if (serie.get(0).size() == 1) {
 			return new ArrayList<>();
@@ -189,7 +190,7 @@ public class Pozycja {
 		return serie;
 	}
 
-	public List<List<Integer>> drogi(Kolor kolor) {
+	List<List<Integer>> drogi(Kolor kolor) {
 		List<List<Integer>> najdluzszeDrogi = new ArrayList<>();
 		int max = 0;
 
@@ -212,7 +213,7 @@ public class Pozycja {
 		return najdluzszeDrogi;
 	}
 
-	public Pozycja wykonaj(List<Integer> ruchy) {
+	Pozycja wykonaj(List<Integer> ruchy) {
 		Pozycja pozycja = new Pozycja(zajete, pionki, biale, ruch.przeciwny());
 		for (int j = 0, ruchySize = ruchy.size(); j < ruchySize - 1; j++) {
 			int skad = ruchy.get(j);
@@ -272,7 +273,7 @@ public class Pozycja {
 		}
 	}
 
-	public List<List<Integer>> dozwoloneRuchy() {
+	List<List<Integer>> dozwoloneRuchy() {
 		List<List<Integer>> drogi = drogi(ruch);
 		if (!drogi.isEmpty()) {
 			return drogi;
@@ -281,7 +282,7 @@ public class Pozycja {
 		return listaRuchow(ruch);
 	}
 
-	int krokGoraPrawo(int pole) {
+	static int krokGoraPrawo(int pole) {
 		if ((pole & dozwoloneParzyste) != 0) {
 			return pole << 5;
 		} else if ((pole & rzedyNieparzyste) != 0) {
@@ -292,10 +293,10 @@ public class Pozycja {
 	}
 
 	List<Integer> drogaGoraPrawo(int pole) {
-		return droga(pole, this::krokGoraPrawo);
+		return droga(pole, Pozycja::krokGoraPrawo);
 	}
 
-	public int krokGoraLewo(int pole) {
+	static int krokGoraLewo(int pole) {
 		if ((pole & dozwoloneNieparzyste) != 0) {
 			return pole << 3;
 		} else if ((pole & rzedyParzyste) != 0) {
@@ -305,11 +306,11 @@ public class Pozycja {
 		}
 	}
 
-	public List<Integer> drogaGoraLewo(int pole) {
-		return droga(pole, this::krokGoraLewo);
+	List<Integer> drogaGoraLewo(int pole) {
+		return droga(pole, Pozycja::krokGoraLewo);
 	}
 
-	public int krokDolPrawo(int pole) {
+	static int krokDolPrawo(int pole) {
 		if ((pole & rzedyNieparzyste) != 0) {
 			return pole >>> 4;
 		} else if ((pole & dozwoloneParzyste) != 0) {
@@ -319,11 +320,11 @@ public class Pozycja {
 		}
 	}
 
-	public List<Integer> drogaDolPrawo(int pole) {
-		return droga(pole, this::krokDolPrawo);
+	List<Integer> drogaDolPrawo(int pole) {
+		return droga(pole, Pozycja::krokDolPrawo);
 	}
 
-	public int krokDolLewo(int pole) {
+	static int krokDolLewo(int pole) {
 		if ((pole & dozwoloneNieparzyste) != 0) {
 			return pole >>> 5;
 		} else if ((pole & rzedyParzyste) != 0) {
@@ -333,8 +334,8 @@ public class Pozycja {
 		}
 	}
 
-	public List<Integer> drogaDolLewo(int pole) {
-		return droga(pole, this::krokDolLewo);
+	List<Integer> drogaDolLewo(int pole) {
+		return droga(pole, Pozycja::krokDolLewo);
 	}
 
 	private List<Integer> droga(int pole, IntUnaryOperator krok) {
@@ -364,8 +365,8 @@ public class Pozycja {
 		int max = 0;
 		List<List<Integer>> najdluzsze = new ArrayList<>();
 
-		List<IntUnaryOperator> kroki = List.of(this::krokGoraPrawo, this::krokGoraLewo, this::krokDolPrawo, this::krokDolLewo);
-		for (IntUnaryOperator krok : kroki) {
+
+		for (IntUnaryOperator krok : KROKI) {
 			List<List<Integer>> kandydaci = serieDamkiWKierunku(kolor, pole, zbite, zajeteBezStartu, krok);
 			max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
 		}
