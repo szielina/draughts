@@ -1,7 +1,7 @@
 package sz.warcaby.engine;
 
-interface Ocena {
+abstract class Ocena {
 
 	// > 0 lepiej dla białych, < 0 dla czarnych
-	int ocen(Pozycja pozycja);
+	abstract int ocen(Pozycja pozycja);
 }

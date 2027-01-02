@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class Minimax {
-	private static Random R = new Random();
+class Minimax {
+	private static Random RANDOM = new Random();
 
 	int wartosc(Pozycja pozycja, int glebokosc) {
 
@@ -64,6 +64,6 @@ public class Minimax {
 			}
 		}
 
-		return najlepszeRuchy.get(R.nextInt(najlepszeRuchy.size()));
+		return najlepszeRuchy.get(RANDOM.nextInt(najlepszeRuchy.size()));
 	}
 }

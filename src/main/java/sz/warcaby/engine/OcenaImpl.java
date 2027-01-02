@@ -1,11 +1,11 @@
 package sz.warcaby.engine;
 
-public class OcenaImpl implements Ocena {
+class OcenaImpl extends Ocena {
 
-	public static final int WARTOSC_DAMKI = 3;
+	private static final int WARTOSC_DAMKI = 3;
 
 	@Override
-	public int ocen(Pozycja pozycja) {
+	int ocen(Pozycja pozycja) {
 		int ocena = 0;
 		for (int pole = 0; pole < 32; pole++) {
 			Bierka bierka = pozycja.bierkaNa(pole);

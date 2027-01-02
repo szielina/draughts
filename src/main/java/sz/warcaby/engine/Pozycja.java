@@ -110,17 +110,16 @@ class Pozycja {
 
 	int ruchy(int pole, Kolor kolor) {
 		if (kolor.czyBialy()) {
+			int bialyPionekNaPolu = biale & pionki & pole;
 			return ~zajete & (
-				((biale & pionki & dozwoloneNieparzyste & pole) << 3) |
-					(biale & pionki & pole) << 4 |
-					((biale & pionki & dozwoloneParzyste & pole) << 5)
+				krokGoraLewo(bialyPionekNaPolu) |
+					krokGoraPrawo(bialyPionekNaPolu)
 			);
-
 		} else {
+			int czarnyPionekNaPolu = zajete & ~biale & pionki & pole;
 			return ~zajete & (
-				((zajete & ~biale & pionki & dozwoloneNieparzyste & pole) >>> 5) |
-					(zajete & ~biale & pionki & pole) >>> 4 |
-					((zajete & ~biale & pionki & dozwoloneParzyste & pole) >>> 3)
+				krokDolLewo(czarnyPionekNaPolu) |
+					krokDolPrawo(czarnyPionekNaPolu)
 			);
 		}
 	}
@@ -340,7 +339,6 @@ class Pozycja {
 		List<Integer> pola = new ArrayList<>();
 		for (IntUnaryOperator krok : KROKI) {
 			pola.addAll(droga(pole, krok));
-
 		}
 		return pola;
 	}
@@ -365,36 +363,26 @@ class Pozycja {
 	List<List<Integer>> serieDamkiWKierunku(Kolor kolor,
 											int pole, int zbite, int zajeteBezStartu, IntUnaryOperator krok) {
 		List<Integer> droga = droga(pole, krok, zajeteBezStartu);
-		int pole1 = Integer.numberOfTrailingZeros(pole);
+		int ostatnieWolne = pole;
 		if (!droga.isEmpty()) {
-			pole1 = droga.get(droga.size() - 1);
+			ostatnieWolne = 1 << droga.get(droga.size() - 1);
 		}
 
-		int x = krok.applyAsInt(1 << pole1);
+		int poleZbijane = krok.applyAsInt(ostatnieWolne);
 
-		boolean przeciwnik = (zajeteBezStartu & x & (kolor.czyBialy() ? ~biale : biale) & ~zbite) != 0;
+		boolean przeciwnik = (zajeteBezStartu & poleZbijane & (kolor.czyBialy() ? ~biale : biale) & ~zbite) != 0;
 		if (przeciwnik) {
 			int max = 0;
-			ArrayList<List<Integer>> lista = new ArrayList<>();
-			List<Integer> droga2 = droga(x, krok, zajeteBezStartu);
-			for (Integer i : droga2) {
-				List<List<Integer>> lists = serieDamki(kolor, 1 << i, zbite | x, zajeteBezStartu);
-
-				int size = lists.get(lists.size() - 1).size();
-				if (size > max) {
-					max = size;
-					lista.clear();
+			ArrayList<List<Integer>> najdluzsze = new ArrayList<>();
+			List<Integer> polaLadowania = droga(poleZbijane, krok, zajeteBezStartu);
+			for (Integer ladowanie : polaLadowania) {
+				List<List<Integer>> kandydaci = serieDamki(kolor, 1 << ladowanie, zbite | poleZbijane, zajeteBezStartu);
+				for (List<Integer> integers : kandydaci) {
+					integers.add(0, Integer.numberOfTrailingZeros(pole));
 				}
-				if (size == max) {
-					for (List<Integer> integers : lists) {
-						integers.add(0, Integer.numberOfTrailingZeros(pole));
-					}
-
-					lista.addAll(lists);
-				}
+				max = dodajJesliNajdluzsze(kandydaci, max, najdluzsze);
 			}
-
-			return lista;
+			return najdluzsze;
 		}
 
 		return new ArrayList<>();
